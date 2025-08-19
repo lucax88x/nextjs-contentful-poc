@@ -1,0 +1,141 @@
+# Next.js Contentful ISR API Tests
+# Use with REST Client extension in VS Code or similar HTTP client
+
+### Variables
+@baseUrl = http://localhost:3000
+@secret = bravo_pirla
+@productSlug = sample-product
+
+### Test homepage to see all products
+GET {{baseUrl}}/
+
+### Test product detail page
+GET {{baseUrl}}/products/{{productSlug}}
+
+### Test revalidate endpoint with valid secret (Page content)
+POST {{baseUrl}}/api/revalidate?secret={{secret}}
+Content-Type: application/json
+
+{
+  "sys": {
+    "type": "Entry",
+    "id": "page-entry-id",
+    "contentType": {
+      "sys": {
+        "id": "page"
+      }
+    }
+  },
+  "fields": {
+    "title": "Updated Homepage Title",
+    "content": "This homepage content was updated via webhook"
+  }
+}
+
+### Test revalidate endpoint with Contentful product webhook format
+POST {{baseUrl}}/api/revalidate?secret={{secret}}
+Content-Type: application/json
+
+{
+  "metadata": {
+    "tags": []
+  },
+  "sys": {
+    "type": "Entry",
+    "id": "product-example-id",
+    "space": {
+      "sys": {
+        "type": "Link",
+        "linkType": "Space",
+        "id": "space-id"
+      }
+    },
+    "environment": {
+      "sys": {
+        "id": "master",
+        "type": "Link",
+        "linkType": "Environment"
+      }
+    },
+    "contentType": {
+      "sys": {
+        "type": "Link",
+        "linkType": "ContentType",
+        "id": "product"
+      }
+    },
+    "createdAt": "2023-01-01T00:00:00.000Z",
+    "updatedAt": "2023-01-01T00:00:00.000Z",
+    "revision": 1
+  },
+  "fields": {
+    "name": {
+      "en-US": "Product 3"
+    },
+    "slug": {
+      "en-US": "product3"
+    }
+  }
+}
+
+### Test revalidate endpoint with invalid secret (should return 401)
+POST {{baseUrl}}/api/revalidate?secret=invalid-secret
+Content-Type: application/json
+
+{
+  "test": "invalid secret"
+}
+
+### Test revalidate endpoint without secret (should return 401)
+POST {{baseUrl}}/api/revalidate
+Content-Type: application/json
+
+{
+  "test": "no secret"
+}
+
+### Test with Contentful page webhook format
+POST {{baseUrl}}/api/revalidate?secret={{secret}}
+Content-Type: application/json
+
+{
+  "metadata": {
+    "tags": []
+  },
+  "sys": {
+    "type": "Entry",
+    "id": "page-example-id",
+    "space": {
+      "sys": {
+        "type": "Link",
+        "linkType": "Space",
+        "id": "space-id"
+      }
+    },
+    "environment": {
+      "sys": {
+        "id": "master",
+        "type": "Link",
+        "linkType": "Environment"
+      }
+    },
+    "contentType": {
+      "sys": {
+        "type": "Link",
+        "linkType": "ContentType",
+        "id": "product"
+      }
+    },
+    "createdAt": "2023-01-01T00:00:00.000Z",
+    "updatedAt": "2023-01-01T00:00:00.000Z",
+    "revision": 1
+  },
+  "fields": {
+    "title": {
+      "en-US": "Welcome to Our Store"
+    },
+    "content": {
+      "en-US": "Discover amazing products at great prices!"
+    }
+  }
+}
